@@ -1,0 +1,529 @@
+/* ─────────────────────────────────────────────
+   AIR DRAWING BOARD — CYBERPUNK STYLE SHEET
+   ───────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+/* ─── CSS Variables ─── */
+:root {
+  --cyan:    #00FFFF;
+  --magenta: #FF00FF;
+  --green:   #00FF88;
+  --orange:  #FF4500;
+  --white:   #FFFFFF;
+  --bg:      #000000;
+  --surface: rgba(0,255,255,0.04);
+  --border:  rgba(0,255,255,0.15);
+  --text:    rgba(0,255,255,0.8);
+  --text-dim:rgba(0,255,255,0.35);
+  --glow:    0 0 8px rgba(0,255,255,0.6), 0 0 20px rgba(0,255,255,0.2);
+  --glow-sm: 0 0 4px rgba(0,255,255,0.5);
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-head: 'Orbitron', monospace;
+}
+
+/* ─── Reset ─── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--cyan);
+  font-family: var(--font-mono);
+  cursor: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ─── Boot Screen ─── */
+#boot-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.8s ease;
+}
+
+#boot-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-content {
+  text-align: center;
+}
+
+.boot-logo {
+  font-family: var(--font-head);
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  margin-bottom: 0.4em;
+}
+
+.logo-air {
+  color: var(--cyan);
+  text-shadow: var(--glow);
+  animation: flicker 3s infinite;
+}
+
+.logo-draw {
+  color: var(--white);
+  text-shadow: 0 0 20px rgba(255,255,255,0.4);
+}
+
+.boot-subtitle {
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 2vw, 0.85rem);
+  letter-spacing: 0.5em;
+  color: var(--text-dim);
+  margin-bottom: 2.5rem;
+}
+
+.boot-bar-wrap {
+  width: clamp(200px, 40vw, 360px);
+  height: 2px;
+  background: var(--border);
+  margin: 0 auto 1.2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.boot-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--cyan);
+  box-shadow: var(--glow);
+  transition: width 0.1s linear;
+}
+
+.boot-status {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--text-dim);
+  animation: blink 1s step-end infinite;
+}
+
+/* ─── App Layout ─── */
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+#app.hidden {
+  display: none;
+}
+
+/* ─── Canvas Wrapper ─── */
+#canvas-wrapper {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+#webcam {
+  display: none;
+}
+
+#drawing-canvas,
+#hand-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#drawing-canvas { z-index: 1; }
+#hand-canvas    { z-index: 2; }
+
+/* ─── HUD ─── */
+.hud {
+  position: relative;
+  z-index: 10;
+  padding: 10px 18px;
+  border-color: var(--border);
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+}
+
+.hud-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 18px;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: var(--cyan);
+  text-shadow: var(--glow-sm);
+}
+
+/* Gesture Badge */
+.gesture-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  padding: 3px 10px;
+  border-radius: 2px;
+  border: 1px solid;
+  transition: all 0.15s ease;
+  font-weight: bold;
+}
+
+.gesture-badge.idle {
+  color: var(--text-dim);
+  border-color: var(--text-dim);
+  background: transparent;
+}
+
+.gesture-badge.drawing {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  background: rgba(0,255,255,0.08);
+  box-shadow: var(--glow-sm);
+  animation: pulse-badge 1s ease infinite;
+}
+
+.gesture-badge.pinch {
+  color: var(--magenta);
+  border-color: var(--magenta);
+  background: rgba(255,0,255,0.08);
+  box-shadow: 0 0 6px rgba(255,0,255,0.5);
+}
+
+/* FPS + stats */
+.fps-counter {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--green);
+  min-width: 5ch;
+  text-align: right;
+}
+
+.stat-pill {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+}
+
+/* ─── Bottom Controls ─── */
+.hud-bottom {
+  border-top: 1px solid var(--border);
+  padding: 8px 18px;
+}
+
+.controls-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.ctrl-label {
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--text-dim);
+  margin-right: 6px;
+}
+
+.ctrl-value {
+  font-size: 0.65rem;
+  color: var(--text);
+  min-width: 2ch;
+  text-align: left;
+}
+
+/* Color Group */
+.color-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.color-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--c);
+  cursor: none;
+  transition: all 0.15s ease;
+  position: relative;
+  box-shadow: 0 0 0 0 var(--c);
+}
+
+.color-btn:hover,
+.color-btn.active {
+  border-color: var(--white);
+  transform: scale(1.25);
+  box-shadow: 0 0 10px var(--c);
+}
+
+/* Brush slider */
+.brush-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 2px;
+  background: var(--border);
+  outline: none;
+  border-radius: 2px;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: var(--glow-sm);
+  cursor: none;
+  transition: transform 0.1s;
+}
+
+.slider::-webkit-slider-thumb:active {
+  transform: scale(1.4);
+}
+
+/* Action Buttons */
+.action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  padding: 5px 12px;
+  cursor: none;
+  transition: all 0.15s ease;
+  border-radius: 2px;
+}
+
+.action-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0,255,255,0.06);
+  box-shadow: var(--glow-sm);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.action-clear:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: rgba(255,69,0,0.06);
+  box-shadow: 0 0 8px rgba(255,69,0,0.4);
+}
+
+/* ─── Gesture Guide ─── */
+.gesture-guide {
+  position: fixed;
+  right: 16px;
+  bottom: 70px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 10;
+}
+
+.guide-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,0,0,0.7);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 10px;
+}
+
+.g-icon {
+  font-size: 0.9rem;
+}
+
+.g-text {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  color: var(--text-dim);
+}
+
+/* ─── Permission Overlay ─── */
+.permission-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.permission-overlay.hidden {
+  display: none;
+}
+
+.perm-box {
+  text-align: center;
+  max-width: 360px;
+  padding: 40px 30px;
+  border: 1px solid var(--border);
+  background: rgba(0,255,255,0.03);
+  border-radius: 4px;
+}
+
+.perm-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+}
+
+.perm-box h2 {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow: var(--glow-sm);
+  margin-bottom: 12px;
+}
+
+.perm-box p {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.perm-btn {
+  background: transparent;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  padding: 10px 30px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.perm-btn:hover {
+  background: var(--cyan);
+  color: var(--bg);
+  box-shadow: var(--glow);
+}
+
+/* ─── Scanlines overlay ─── */
+#canvas-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 255, 0.012) 2px,
+    rgba(0, 255, 255, 0.012) 4px
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ─── Corner decorations ─── */
+#canvas-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(0,255,255,0.08) 0%, transparent 12%),
+    linear-gradient(225deg, rgba(0,255,255,0.05) 0%, transparent 12%),
+    linear-gradient(315deg, rgba(0,255,255,0.05) 0%, transparent 12%),
+    linear-gradient(45deg, rgba(0,255,255,0.05) 0%, transparent 12%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ─── Animations ─── */
+@keyframes flicker {
+  0%, 95%, 100% { opacity: 1; }
+  96% { opacity: 0.7; }
+  97% { opacity: 1; }
+  98% { opacity: 0.5; }
+  99% { opacity: 0.9; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@keyframes pulse-badge {
+  0%, 100% { box-shadow: 0 0 4px rgba(0,255,255,0.4); }
+  50% { box-shadow: 0 0 12px rgba(0,255,255,0.8); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+#app:not(.hidden) {
+  animation: fadeIn 0.5s ease;
+}
+
+/* ─── Mobile Responsive ─── */
+@media (max-width: 600px) {
+  .controls-row {
+    gap: 12px;
+  }
+  .brush-group { display: none; }
+  .action-btn  { padding: 5px 8px; font-size: 0.55rem; }
+  .gesture-guide { display: none; }
+  .hud-top { padding: 6px 12px; }
+}

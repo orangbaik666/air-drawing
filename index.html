@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIR DRAWING BOARD — Gesture Canvas</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- MediaPipe Hands via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- Boot Screen -->
+  <div id="boot-screen">
+    <div class="boot-content">
+      <div class="boot-logo">
+        <span class="logo-air">AIR</span>
+        <span class="logo-draw">DRAW</span>
+      </div>
+      <div class="boot-subtitle">GESTURE CANVAS v2.0</div>
+      <div class="boot-bar-wrap">
+        <div class="boot-bar" id="boot-bar"></div>
+      </div>
+      <div class="boot-status" id="boot-status">INITIALIZING NEURAL INTERFACE...</div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="hidden">
+
+    <!-- HUD Top -->
+    <div class="hud hud-top">
+      <div class="hud-left">
+        <div class="brand">✦ AIR·DRAW</div>
+        <div id="gesture-badge" class="gesture-badge idle">IDLE</div>
+      </div>
+      <div class="hud-right">
+        <div id="fps-counter" class="fps-counter">00 FPS</div>
+        <div id="stroke-count" class="stat-pill">0 STROKES</div>
+      </div>
+    </div>
+
+    <!-- Canvas Stack -->
+    <div id="canvas-wrapper">
+      <!-- Webcam video (hidden, used as source) -->
+      <video id="webcam" autoplay muted playsinline></video>
+
+      <!-- Drawing canvas (bottom layer) -->
+      <canvas id="drawing-canvas"></canvas>
+
+      <!-- Hand skeleton overlay canvas (top layer) -->
+      <canvas id="hand-canvas"></canvas>
+    </div>
+
+    <!-- HUD Bottom Controls -->
+    <div class="hud hud-bottom">
+      <div class="controls-row">
+
+        <!-- Color swatches -->
+        <div class="color-group">
+          <button class="color-btn active" data-color="#00FFFF" style="--c:#00FFFF" title="Cyan"></button>
+          <button class="color-btn" data-color="#FFFFFF" style="--c:#FFFFFF" title="White"></button>
+          <button class="color-btn" data-color="#FF00FF" style="--c:#FF00FF" title="Magenta"></button>
+          <button class="color-btn" data-color="#00FF88" style="--c:#00FF88" title="Green"></button>
+          <button class="color-btn" data-color="#FF4500" style="--c:#FF4500" title="Orange"></button>
+        </div>
+
+        <!-- Brush size -->
+        <div class="brush-group">
+          <span class="ctrl-label">SIZE</span>
+          <input type="range" id="brush-size" min="1" max="20" value="3" class="slider" />
+          <span id="brush-size-val" class="ctrl-value">3</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-group">
+          <button class="action-btn" id="btn-undo" title="Undo (Z)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            UNDO
+          </button>
+          <button class="action-btn" id="btn-redo" title="Redo (Y)">
+            REDO
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+          <button class="action-btn action-clear" id="btn-clear" title="Clear (Del)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            CLEAR
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Gesture Guide (bottom right) -->
+    <div class="gesture-guide">
+      <div class="guide-item"><span class="g-icon">☝</span><span class="g-text">DRAW</span></div>
+      <div class="guide-item"><span class="g-icon">🤏</span><span class="g-text">MOVE</span></div>
+      <div class="guide-item"><span class="g-icon">✋</span><span class="g-text">IDLE</span></div>
+    </div>
+
+    <!-- Permission overlay -->
+    <div id="permission-overlay" class="permission-overlay hidden">
+      <div class="perm-box">
+        <div class="perm-icon">📷</div>
+        <h2>CAMERA ACCESS REQUIRED</h2>
+        <p>This app uses your webcam for hand gesture tracking. No video is stored or sent to any server.</p>
+        <button id="btn-grant" class="perm-btn">GRANT ACCESS</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modules -->
+  <script src="handTracking.js"></script>
+  <script src="gestureManager.js"></script>
+  <script src="drawingEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

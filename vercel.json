@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "name": "air-drawing-board",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=*"
+        }
+      ]
+    }
+  ]
+}
